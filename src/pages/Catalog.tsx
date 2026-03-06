@@ -1,9 +1,11 @@
-import { useState } from 'react'
-import { Search } from 'lucide-react'
+import { useState, useMemo } from 'react'
+import { Search, ChevronLeft, ChevronRight } from 'lucide-react'
 import { products } from '../data/products'
 import { ProductCard } from '../components/ProductCard'
 import { Category } from '../types'
 import './Catalog.css'
+
+const ITEMS_PER_PAGE = 6
 
 const categories: { value: Category | 'all'; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -22,17 +24,37 @@ interface CatalogProps {
 export function Catalog({ isFavorite, onToggleFavorite }: CatalogProps) {
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState<Category | 'all'>('all')
+  const [page, setPage] = useState(1)
 
-  const filtered = products.filter(p => {
-    const matchesCategory = activeCategory === 'all' || p.category === activeCategory
-    const query = search.toLowerCase()
-    const matchesSearch =
-      !query ||
-      p.name.toLowerCase().includes(query) ||
-      p.description.toLowerCase().includes(query) ||
-      p.tags.some(t => t.toLowerCase().includes(query))
-    return matchesCategory && matchesSearch
-  })
+  const filtered = useMemo(() => {
+    return products.filter(p => {
+      const matchesCategory = activeCategory === 'all' || p.category === activeCategory
+      const query = search.toLowerCase()
+      const matchesSearch =
+        !query ||
+        p.name.toLowerCase().includes(query) ||
+        p.description.toLowerCase().includes(query) ||
+        p.tags.some(t => t.toLowerCase().includes(query))
+      return matchesCategory && matchesSearch
+    })
+  }, [search, activeCategory])
+
+  const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE)
+  const currentPage = Math.min(page, totalPages || 1)
+  const paginated = filtered.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  )
+
+  const handleCategoryChange = (cat: Category | 'all') => {
+    setActiveCategory(cat)
+    setPage(1)
+  }
+
+  const handleSearchChange = (value: string) => {
+    setSearch(value)
+    setPage(1)
+  }
 
   return (
     <div className="catalog">
@@ -55,7 +77,7 @@ export function Catalog({ isFavorite, onToggleFavorite }: CatalogProps) {
               type="text"
               placeholder="Search by name, description or tags..."
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={e => handleSearchChange(e.target.value)}
               className="catalog-search-input"
             />
           </div>
@@ -65,7 +87,7 @@ export function Catalog({ isFavorite, onToggleFavorite }: CatalogProps) {
               <button
                 key={cat.value}
                 className={`catalog-filter ${activeCategory === cat.value ? 'catalog-filter--active' : ''}`}
-                onClick={() => setActiveCategory(cat.value)}
+                onClick={() => handleCategoryChange(cat.value)}
               >
                 {cat.label}
               </button>
@@ -78,16 +100,50 @@ export function Catalog({ isFavorite, onToggleFavorite }: CatalogProps) {
             <p>No coffees found matching your search.</p>
           </div>
         ) : (
-          <div className="catalog-grid">
-            {filtered.map(product => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                isFavorite={isFavorite(product.id)}
-                onToggleFavorite={onToggleFavorite}
-              />
-            ))}
-          </div>
+          <>
+            <div className="catalog-grid">
+              {paginated.map(product => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  isFavorite={isFavorite(product.id)}
+                  onToggleFavorite={onToggleFavorite}
+                />
+              ))}
+            </div>
+
+            {totalPages > 1 && (
+              <div className="catalog-pagination">
+                <button
+                  className="catalog-page-btn"
+                  onClick={() => setPage(p => p - 1)}
+                  disabled={currentPage <= 1}
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(n => (
+                  <button
+                    key={n}
+                    className={`catalog-page-btn ${n === currentPage ? 'catalog-page-btn--active' : ''}`}
+                    onClick={() => setPage(n)}
+                  >
+                    {n}
+                  </button>
+                ))}
+
+                <button
+                  className="catalog-page-btn"
+                  onClick={() => setPage(p => p + 1)}
+                  disabled={currentPage >= totalPages}
+                  aria-label="Next page"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            )}
+          </>
         )}
       </section>
     </div>
