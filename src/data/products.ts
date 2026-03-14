@@ -143,7 +143,7 @@ export const products: Product[] = [
     description: 'Earthy and bold with notes of dark chocolate, cedar and a syrupy body. Wet-hulled processing gives it unmistakable character.',
     price: 15.90,
     category: 'beans',
-    image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefda?w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1611854779393-1b2da9d400fe?w=800&q=80',
     tags: ['single origin', 'earthy', 'bold', 'wet hulled'],
     origin: 'Mandheling, Sumatra',
     roast: 'dark',

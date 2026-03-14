@@ -19,6 +19,15 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  transition: transform 0.2s ease;
+}
+
+.navbar-logo:hover {
+  transform: scale(1.03);
+}
+
+.navbar-logo:hover .navbar-logo-icon {
+  animation: pulse 0.6s ease;
 }
 
 .navbar-logo-icon {
@@ -68,6 +77,7 @@
   background: var(--gold);
   color: var(--bg);
   border-radius: 9px;
+  animation: scaleIn 0.3s ease;
 }
 
 .navbar-toggle {
@@ -96,6 +106,7 @@
 
   .navbar-links--open {
     display: flex;
+    animation: slideDown 0.25s ease;
   }
 
   .navbar-link {
